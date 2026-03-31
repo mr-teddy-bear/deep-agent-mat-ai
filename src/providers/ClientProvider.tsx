@@ -21,12 +21,14 @@ export function ClientProvider({
   apiKey,
 }: ClientProviderProps) {
   const client = useMemo(() => {
+    const defaultHeaders: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    // Empty X-Api-Key breaks LangGraph auth resolution — omit unless set (same as useThreads).
+    if (apiKey) defaultHeaders["X-Api-Key"] = apiKey;
     return new Client({
       apiUrl: deploymentUrl,
-      defaultHeaders: {
-        "Content-Type": "application/json",
-        "X-Api-Key": apiKey,
-      },
+      defaultHeaders,
     });
   }, [deploymentUrl, apiKey]);
 
